@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quality Images | Professional Photography Studio – Bulawayo</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div id="app">
+
+    <!-- Navbar -->
+    <nav :class="['navbar', { scrolled: isScrolled }]">
+      <div class="nav-brand">Quality Images</div>
+      <div class="nav-location">Based in: Bulawayo, Zimbabwe</div>
+      <ul class="nav-links">
+        <li><a @click.prevent="scrollTo('home')">Home</a></li>
+        <li><a @click.prevent="scrollTo('portfolio')">Gallery</a></li>
+        <li><a @click.prevent="scrollTo('services')">Services</a></li>
+        <li><a :href="whatsappLink" target="_blank">Contact</a></li>
+      </ul>
+      <button class="nav-toggle" @click="menuOpen = !menuOpen">
+        <i :class="menuOpen ? 'fas fa-times' : 'fas fa-bars'"></i>
+      </button>
+      <ul :class="['mobile-menu', { open: menuOpen }]">
+        <li><a @click="scrollTo('home'); menuOpen=false">Home</a></li>
+        <li><a @click="scrollTo('portfolio'); menuOpen=false">Gallery</a></li>
+        <li><a @click="scrollTo('services'); menuOpen=false">Services</a></li>
+        <li><a :href="whatsappLink" target="_blank" @click="menuOpen=false">Contact</a></li>
+      </ul>
+    </nav>
+
+    <!-- Hero -->
+    <section id="home" class="hero" :style="{ backgroundImage: `url(${heroSrc})` }">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-sub">Professional Photography</span>
+        <h1>We Capture <span>Moments</span><br/>That Last Forever</h1>
+        <p class="hero-desc">Award-winning photo studio specialising in portraits, weddings, events and commercial photography.</p>
+        <div class="hero-btns">
+          <button @click="scrollTo('portfolio')" class="btn-primary">View Gallery</button>
+          <button @click="openWhatsApp()" class="btn-outline">Book a Session</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio -->
+    <section id="portfolio" class="section portfolio-section">
+      <div class="section-header">
+        <span class="section-label">Our Stories</span>
+        <div class="section-title-row">
+          <h2>Photo Gallery</h2>
+          <p class="section-desc">Captured moments from our studio sessions and on-location shoots.</p>
+        </div>
+      </div>
+
+      <!-- Masonry gallery — no filters -->
+      <div class="masonry-grid">
+        <div
+          v-for="item in portfolio"
+          :key="item.id"
+          class="masonry-item"
+          @click="openLightbox(item)"
+        >
+          <img :src="item.src" :alt="item.title" loading="lazy"/>
+          <div class="card-overlay">
+            <h3>{{ item.title }}</h3>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lightbox -->
+    <div v-if="lightbox" class="lightbox" @click.self="lightbox = null">
+      <button class="lb-close" @click="lightbox = null"><i class="fas fa-times"></i></button>
+      <img :src="lightbox.src" :alt="lightbox.title"/>
+      <p class="lb-caption">{{ lightbox.title }}</p>
+    </div>
+
+    <!-- Services removed as standalone section — merged into contact below -->
+
+    <!-- Stats -->
+    <section class="stats-section">
+      <div class="stat" v-for="s in stats" :key="s.label">
+        <h2>{{ s.value }}</h2>
+        <p>{{ s.label }}</p>
+      </div>
+    </section>
+
+    <!-- Services + Contact combined -->
+    <section id="services" class="section services-contact-section">
+      <div class="sc-inner">
+
+        <!-- LEFT: Contact (1 part) -->
+        <div class="sc-contact">
+          <span class="section-label">Get In Touch</span>
+          <h2>Contact Us</h2>
+          <div class="info-list">
+            <div class="info-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <div>
+                <h4>Studio Location</h4>
+                <p>4th Floor, Pioneer House, Bulawayo, Zimbabwe</p>
+              </div>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-phone"></i>
+              <div>
+                <h4>Phone / WhatsApp</h4>
+                <p>+263 77 278 9072</p>
+              </div>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-envelope"></i>
+              <div>
+                <h4>Email</h4>
+                <p>hello@qualityimages.co.zw</p>
+              </div>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-clock"></i>
+              <div>
+                <h4>Studio Hours</h4>
+                <p>Mon – Sat: 8am – 6pm</p>
+              </div>
+            </div>
+          </div>
+          <a :href="whatsappLink" target="_blank" class="wa-cta">
+            <i class="fab fa-whatsapp"></i> Chat on WhatsApp
+          </a>
+
+        </div>
+
+        <!-- RIGHT: Services (3 parts) -->
+        <div class="sc-services">
+          <span class="section-label">What We Offer</span>
+          <h2>Our Services</h2>
+          <div class="services-grid">
+            <div class="service-card" v-for="s in services" :key="s.title">
+              <div class="service-icon"><i :class="s.icon"></i></div>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.desc }}</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>© 2026 Quality Images · 4th Floor, Pioneer House, Bulawayo, Zimbabwe</p>
+      <p>built with vibes by <a href="https://henrix.co.zw" target="_blank" rel="noopener">Henrix</a></p>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a :href="whatsappLink" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+      <i class="fab fa-whatsapp"></i>
+      <span class="wa-tooltip">Chat with us</span>
+    </a>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
